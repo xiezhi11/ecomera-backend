@@ -15,13 +15,17 @@ on:
       - "pom.xml"
       - "Dockerfile"
       - ".github/workflows/docker-release.yml"
+    # Tags MUST be a separate trigger — GitHub Actions applies `paths` to ALL
+    # push events (including tags). If tags shared this block, a v*.*.* tag
+    # whose commit didn't touch src/ or pom.xml would be silently skipped.
     tags:
       - 'v*.*.*'
   workflow_dispatch:
 
 permissions:
   contents: read
-  packages: write
+  # NOTE: Do NOT add `packages: write` here — this workflow pushes to Docker
+  # Hub, not GitHub Container Registry. `contents: read` is sufficient.
 
 jobs:
   build-and-push:
@@ -35,6 +39,8 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      # SECURITY: Docker Hub login is skipped for pull_request events.
+      # Fork PRs must NEVER receive DOCKER_USERNAME / DOCKER_PASSWORD secrets.
       - name: Log in to Docker Hub
         if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
@@ -50,11 +56,13 @@ jobs:
           tags: |
             type=ref,event=branch
             type=ref,event=pr
-            type=sha,prefix=master-
+            type=sha,prefix={{branch}}-
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable={{is_default_branch}}
 
+      # SECURITY: `push` is false for pull_request — images are built for
+      # validation only and never reach Docker Hub.
       - name: Build and push
         uses: docker/build-push-action@v6
         with:

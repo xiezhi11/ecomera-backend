@@ -1,4 +1,33 @@
+# IDE / editor
 *.iml
 .idea/
+.vscode/
+
+# VCS
 .git
+.gitignore
+
+# Build artifacts (Maven builds locally before docker build would bloat context)
+target/
+
+# Environment / secrets — never send to Docker daemon
+.env
+.env.*
+!.env.example
+!.env.docker.example
+
+# Logs
 *.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docs (not needed inside the image)
+docs/
+README.md
+Makefile
+
+# CI config (not needed inside the image)
+.github/
+qodana.yaml
