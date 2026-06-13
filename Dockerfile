@@ -50,5 +50,8 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1
 
-# Use shell form to allow environment variable expansion
+# Exec form (not shell form): java runs as PID 1 so it receives SIGTERM
+# directly for correct signal handling and graceful shutdown. Note that exec
+# form does NOT expand environment variables; if you need JAVA_OPTS, switch to
+# an exec-wrapped shell form, e.g. ENTRYPOINT ["sh","-c","exec java $JAVA_OPTS -jar app.jar"].
 ENTRYPOINT ["java", "-jar", "app.jar"]
