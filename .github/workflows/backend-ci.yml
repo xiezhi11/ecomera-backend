@@ -4,14 +4,20 @@ on:
   push:
     branches: [ "master", "development" ]
     paths:
-      - "java/**"
+      - "src/**"
       - "pom.xml"
+      - "mvnw"
+      - "mvnw.cmd"
+      - ".mvn/**"
       - ".github/workflows/backend-ci.yml"
   pull_request:
     branches: [ "master", "development" ]
     paths:
-      - "java/**"
+      - "src/**"
       - "pom.xml"
+      - "mvnw"
+      - "mvnw.cmd"
+      - ".mvn/**"
       - ".github/workflows/backend-ci.yml"
 
 jobs:
